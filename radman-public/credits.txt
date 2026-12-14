@@ -1,0 +1,16 @@
+RADMAN Portfolio
+
+Adapted from the ITom Portfolio codebase by Tomasz Szmajda, copyright 2026.
+Original source: https://github.com/ITomPoland/portfolio-itom
+Code attribution and MIT license are retained in LICENSE.txt and the repository LICENSE.
+
+The original illustrated rooms, textures, images, sound effects and interactions
+are included in this personalized edition with explicit permission from the
+original artwork owner, separately from the MIT license covering code.
+
+RADMAN project, credential and portrait imagery is prepared from the user-supplied
+assist directory. The RADMAN character illustration is based on the owner's
+supplied portrait. Public credential images have private identifiers removed.
+Original documents and the recommendation letter are not published.
+
+Scene typography includes Cabin Sketch and Rubik Scribble.

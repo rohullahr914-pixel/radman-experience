@@ -1,0 +1,10 @@
+assist
+public
+tmp
+.agent
+.github
+portfolio-itom
+node_modules
+dist
+*.log
+localhost_*.html

@@ -1,0 +1,33 @@
+// Local RADMAN content adapter for the original ITom scene contracts.
+import { projects, credentials, profile } from '../radman-data';
+export const isSanityConfigured = false;
+const repositoryUrl = (project) => project.repo
+  ? `https://github.com/rohullahr914-pixel/${project.repo}`
+  : '';
+const gallery = projects.map(p => ({
+  ...p,
+  title: p.name.toUpperCase(),
+  front: `/media/cards/${p.id}.webp`,
+  painted: `/media/cards/${p.id}-painted.webp`,
+  url: p.live || repositoryUrl(p),
+  techStack: p.stack || [],
+}));
+const content = projects.map((p) => ({
+  id: p.id,
+  title: p.name,
+  platform: 'radman',
+  device: p.stack?.includes('Android') ? 'phone' : p.id === 'rooh' ? 'tv' : 'monitor',
+  description: p.description,
+  url: p.live || repositoryUrl(p) || profile.github,
+  frontTexture: p.images[0] || `/media/monitors/${p.id}.webp`,
+  paintedFrontTexture: p.images[1] || p.images[0] || `/media/monitors/${p.id}-painted.webp`,
+  date: '',
+  images: p.images,
+}));
+const category = (title, items) => ({title,layout:'certificate_grid',items:items.map(c=>({label:c.name, date:c.date, image:c.image, description:c.detail})), platformConfig:{label:'CREDENTIALS',color:'#1a1a1a',icon:'✦'}});
+const awards = { sotd:category('Experience',credentials.filter(c=>/NeuroFive|NexByte/.test(c.name))), sotm:category('Membership',credentials.filter(c=>/Koweex/.test(c.name))), other:category('Achievement & Recommendation',credentials.filter(c=>!/NeuroFive|NexByte|Koweex/.test(c.name))), featured:category('Credentials',credentials) };
+export function loadSanityData(){return Promise.resolve({projects:gallery,content,awards,loaded:true});}
+export function isSanityDataLoaded(){return true;}
+export function useGalleryProjects(){return gallery;}
+export function useStudioContent(){return content;}
+export function useAwards(){return awards;}

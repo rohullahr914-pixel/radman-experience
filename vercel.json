@@ -1,0 +1,75 @@
+{
+  "rewrites": [
+    {
+      "source": "/gallery",
+      "destination": "/gallery/index.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/studio/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/projects/rooh",
+      "destination": "/projects/rooh/index.html"
+    },
+    {
+      "source": "/projects/radmio",
+      "destination": "/projects/radmio/index.html"
+    },
+    {
+      "source": "/projects/soul-x",
+      "destination": "/projects/soul-x/index.html"
+    },
+    {
+      "source": "/projects/promptos",
+      "destination": "/projects/promptos/index.html"
+    },
+    {
+      "source": "/projects/sarchashma",
+      "destination": "/projects/sarchashma/index.html"
+    },
+    {
+      "source": "/projects/auto-top",
+      "destination": "/projects/auto-top/index.html"
+    },
+    {
+      "source": "/projects/hesabko",
+      "destination": "/projects/hesabko/index.html"
+    },
+    {
+      "source": "/projects/emroz",
+      "destination": "/projects/emroz/index.html"
+    },
+    {
+      "source": "/projects/origin",
+      "destination": "/projects/origin/index.html"
+    },
+    {
+      "source": "/projects/yekta",
+      "destination": "/projects/yekta/index.html"
+    },
+    {
+      "source": "/projects/rhlx",
+      "destination": "/projects/rhlx/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ]
+}
