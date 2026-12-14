@@ -28,8 +28,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Supplied private originals and local audit material
-assist/
+# Local audit material
 tmp/
 
 # Local reference assets, legacy CMS, and audit output

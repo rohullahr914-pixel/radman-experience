@@ -10,7 +10,7 @@ Run `npm run lint` and `npm run build`. After the build, `npm run test:browser` 
 
 ## Content and deployment
 
-Edit `src/radman-data.js` and the scene adapter in `src/hooks/useSanityData.js`. Vite serves `radman-public` and builds to `dist`. Keep the original documents in `assist` private. See [asset notes](docs/RADMAN_IMPLEMENTATION.md).
+Edit `src/radman-data.js` and the scene adapter in `src/hooks/useSanityData.js`. Vite serves `radman-public` and builds to `dist`. The original documents in `assist` are tracked in this repository at the owner's request. They are excluded from the website build and Vercel uploads. See [asset notes](docs/RADMAN_IMPLEMENTATION.md).
 
 ## Attribution
 
