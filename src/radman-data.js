@@ -133,34 +133,6 @@ export const projects = [
       "A mobile application for organizing daily goals, scheduling tasks, and following progress.",
     features: ["Daily goal interface", "Task scheduling", "Progress overview"],
   },
-  {
-    id: "origin",
-    name: "Origin",
-    category: "AI Business Assistant",
-    status: "Active development",
-    stack: ["Android", "Groq API", "AI streaming", "Markdown rendering"],
-    images: shots("origin", 3),
-    repo: "ORIGIN-APP",
-    apk: "https://github.com/rohullahr914-pixel/ORIGIN-APP/releases/download/v.3/ORIGIN-AI-Android-v0.3.apk",
-    description:
-      "An AI business assistant exploring idea development, business planning, and entrepreneurial workflows.",
-    features: [
-      "Idea workspace",
-      "AI conversation interface",
-      "Business studio",
-    ],
-  },
-  {
-    id: "yekta",
-    repo: "Yekta-AI",
-    name: "Yekta AI",
-    category: "Conversational Artificial Intelligence",
-    status: "Experiment",
-    images: [],
-    description:
-      "A responsive AI chat application with conversation history, consent-based memory, and streamed responses through Groq.",
-    features: [],
-  },
 ];
 // Nine supplied posters have their own embedded titles; preserve their native 3:4 proportions.
 const posterIds = new Set(['hesabko','emroz','sarchashma','auto-top','soul-x','promptos','darsai','rooh','radmio']);
