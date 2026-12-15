@@ -1,3 +1,4 @@
+import { journey, biography } from '../../../../radman-data';
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Text, PositionalAudio } from '@react-three/drei';
@@ -258,6 +259,7 @@ const InfiniteSkyManager = ({ scrollProgressRef }) => {
  * Elements spread apart as they approach camera
  */
 const IntroMilestone = ({ z, scrollProgressRef }) => {
+    const { openOverlay } = useScene();
     // Load avatar texture
     const avatarTexture = useLoader(THREE.TextureLoader, '/textures/about/awatarnachmurce.webp');
     const { camera, viewport } = useThree();
@@ -319,7 +321,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
         }
 
         // Apply spread to elements (move left/right) - MORE AGGRESSIVE
-        const maxSpread = 15; // How far elements spread (increased!)
+        const maxSpread = isTouch ? 3 : 15; // How far elements spread (increased!)
 
         if (titleRef.current) {
             titleRef.current.position.x = -spreadFactor * maxSpread * 0.8;
@@ -369,7 +371,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
             </Text>
 
             {/* Avatar on cloud - floating + spreads up-left */}
-            <mesh ref={avatarRef} position={[0, baseY, 0]}>
+            <mesh ref={avatarRef} position={[0, baseY, 0]} onClick={e=>{e.stopPropagation();openOverlay({title:"Rohullah Radman",description:biography.join("\n\n"),platformConfig:{label:"BIOGRAPHY"}});}}>
                 <planeGeometry args={[avatarWidth, avatarHeight]} />
                 <meshBasicMaterial color="#e0e0e0"
                     map={avatarTexture}
@@ -762,7 +764,9 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
  * UO Island (left) and Freelance Island (right) floating in clouds
  */
 const JourneyMilestone = ({ z, scrollProgressRef }) => {
-    const { camera, viewport } = useThree();
+    const { openOverlay } = useScene();
+    const showJourney = e => { e.stopPropagation(); openOverlay({title:"The journey", description:journey.map(([t,b])=>t+" — "+b).join("\n\n"),platformConfig:{label:"RADMAN LABS"}}); };
+    const { camera, viewport, size } = useThree();
     const isTouch = isTouchDevice();
     const groupRef = useRef();
     const uoRef = useRef();
@@ -838,7 +842,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
     });
 
     return (
-        <group ref={groupRef} position={[0, 0, z]}>
+        <group ref={groupRef} position={[0, 0, z]} scale={size.width < 768 && size.height > size.width ? 0.65 : 1}>
             {/* Title */}
             <Text
                 position={[0, 5, 0.3]}
@@ -860,11 +864,11 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="/fonts/CabinSketch-Regular.ttf"
             >
-                My path so far...
+                Tap an island · Explore the journey
             </Text>
 
             {/* === UO ISLAND (Left) === */}
-            <group ref={uoRef} position={[-3.5, -1, 0]}>
+            <group ref={uoRef} position={[-3.5, -1, 0]} onClick={showJourney}>
                 <mesh>
                     <planeGeometry args={[islandHeight * uoAspect, islandHeight]} />
                     <meshBasicMaterial color="#e0e0e0"
@@ -887,7 +891,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
             </group>
 
             {/* === FREELANCE ISLAND (Right) === */}
-            <group ref={freelanceRef} position={[3.5, -2, 0.5]}>
+            <group ref={freelanceRef} position={[3.5, -2, 0.5]} onClick={showJourney}>
                 <mesh>
                     <planeGeometry args={[islandHeight * freelanceAspect, islandHeight]} />
                     <meshBasicMaterial color="#e0e0e0"

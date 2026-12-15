@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint:legacy": "eslint .",
     "test:browser": "node scripts/test-radman.mjs",
-    "assets:prepare": "python scripts/prepare-radman-assets.py"
+    "assets:prepare": "python scripts/prepare-radman-assets.py",
+    "test:content": "node scripts/test-portfolio-content.mjs",
+    "assets:documents": "python scripts/prepare-portfolio-documents.py"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -26,10 +28,12 @@
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.11.0",
     "three": "^0.182.0",
+    "troika-three-text": "0.52.4",
     "vara": "^1.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.66.0",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
@@ -37,11 +41,10 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "jimp": "^1.6.0",
     "sass": "^1.97.1",
     "sharp": "^0.34.5",
     "vite": "^7.2.4",
-    "vite-plugin-compression": "^0.5.1",
-    "@playwright/test": "1.66.0",
-    "jimp": "^1.6.0"
+    "vite-plugin-compression": "^0.5.1"
   }
 }

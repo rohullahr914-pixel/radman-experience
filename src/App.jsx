@@ -11,6 +11,7 @@ import { PerformanceProvider, usePerformance } from './context/PerformanceContex
 import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
 import GlobalOverlay from './components/ui/GlobalOverlay';
+import PortfolioNotebook from './components/ui/PortfolioNotebook';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 
@@ -180,6 +181,7 @@ function AppContent() {
             <>
               <NavigationUI />
               <GlobalOverlay />
+              <PortfolioNotebook />
               <PaperTransition />
               <ScreenReaderOverlay />
             </>

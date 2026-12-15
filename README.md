@@ -15,3 +15,11 @@ Edit `src/radman-data.js` and the scene adapter in `src/hooks/useSanityData.js`.
 ## Attribution
 
 The [original code](https://github.com/ITomPoland/portfolio-itom) is copyright 2026 Tomasz Szmajda under the [MIT license](LICENSE). The user confirmed separate permission for the original artwork in this edition. That permission does not grant general reuse rights to others. See [credits](radman-public/credits.txt).
+
+## Cloudflare Pages
+
+Build with `npm ci && npm run build`; use `dist` as the output directory. `wrangler.json` declares the Pages output and compatibility date. The generated room routes include their own HTML, and the root SPA handles navigation. Public cache headers are included in `radman-public/_headers`. No Node server is required at runtime. Set `SITE_URL` to the production origin for canonical metadata.
+
+The paper notebook in About contains the biography, journey, credentials, and three resumes. Studio includes independent social monitors plus an accessible project index. Document previews use local page images so they work without an embedded PDF plugin; downloads preserve the original supplied files. Regenerate document pages and social crops with `python scripts/prepare-portfolio-documents.py` (Pillow and PyMuPDF required).
+
+Run `node scripts/test-portfolio-content.mjs` after a build to check desktop and mobile content, fullscreen document previews, downloads, local document URLs, and social link targets. These are Chromium device emulations; physical iOS and Android testing is still recommended.

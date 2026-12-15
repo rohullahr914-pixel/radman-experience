@@ -65,7 +65,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         return {
             zoomDistance: isMobile ? 2 : isTablet ? 3 : CAMERA_ZOOM_DISTANCE,
             panRight: isMobile ? 0 : isTablet ? 0.5 : Math.max(0.3, (size.width / 1920) * CAMERA_PAN_RIGHT),
-            panDown: isMobile ? 9.7 : 0, // Positive = camera DOWN = monitor at TOP
+            panDown: isMobile ? 1.25 : 0, // Positive = camera DOWN = monitor at TOP
             yOffset: isMobile ? 2.5 : isTablet ? -3 : CAMERA_Y_OFFSET,
             towerRadius: isMobile ? 1.5 : (isTablet ? 1.8 : TOWER_RADIUS),
             isMobile, // Pass through boolean
@@ -338,6 +338,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // Wheel Listener for Desktop
     useEffect(() => {
         const handleWheel = (e) => {
+            if (e.target instanceof Element && e.target.closest("dialog, .global-overlay-wrapper")) return;
             // e.deltaY > 0 means scroll DOWN.
             // Scroll DOWN -> Monitors go DOWN (Speed +).
             // Scroll UP -> Monitors go UP (Speed -).

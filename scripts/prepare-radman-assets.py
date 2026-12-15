@@ -73,7 +73,7 @@ for filename, page, output, redactions in credentials:
     save(image, MEDIA / f'{output}.webp', quality=88)
 
 # Only explicitly named stale copies are removed; supplied originals are untouched.
-for filename in ['radman-brand-art.webp', 'darsai-01.webp', 'darsai-02.webp', 'darsai-03.webp']:
+for filename in ['radman-brand-art.webp']:
     (MEDIA / filename).unlink(missing_ok=True)
 (ROOT / 'tmp').mkdir(exist_ok=True)
 (ROOT / 'tmp' / 'asset-audit.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')

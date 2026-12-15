@@ -1,4 +1,4 @@
-import { useRef, useState, Suspense } from 'react';
+import { useRef, useState, useEffect, Suspense } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
 // Eagerly import all room components
@@ -24,6 +24,13 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
     const frameCount = useRef(0);
     const completeFired = useRef(false);
     const { gl, scene, camera } = useThree();
+    const fallbackTimer = useRef(null);
+    const finished = useRef(false);
+    const mounted = useRef(true);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; clearTimeout(fallbackTimer.current); };
+    }, []);
 
     // Wait for rooms to render a few frames, then compile and unmount
     const warmupStart = useRef(performance.now());
@@ -43,6 +50,9 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
             completeFired.current = true;
 
             const finishWarmup = () => {
+                if (!mounted.current || finished.current) return;
+                finished.current = true;
+                clearTimeout(fallbackTimer.current);
                 const warmupDuration = ((performance.now() - warmupStart.current) / 1000).toFixed(2);
                 // console.info(`🔥 GPU/Shader Warmup Complete: ${warmupDuration}s ${isLowTier ? '(Bypassed for LOW tier)' : ''}`);
                 
@@ -61,6 +71,9 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
             // Force compile all shaders in the scene (including warm-up rooms)
             // Use 2026 compileAsync to avoid blocking the main thread!
             if (gl.compileAsync) {
+                // Some mobile drivers never resolve parallel shader compilation.
+                // Let the renderer compile remaining materials as they become visible.
+                fallbackTimer.current = setTimeout(finishWarmup, 8000);
                 gl.compileAsync(scene, camera, scene)
                     .then(finishWarmup)
                     .catch((err) => {

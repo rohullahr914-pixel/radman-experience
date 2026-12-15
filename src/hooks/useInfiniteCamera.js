@@ -260,6 +260,7 @@ const useInfiniteCamera = ({
         const scrollObserver = Observer.create({
             target: window,
             type: "wheel,touch,pointer",
+            ignore: "dialog, dialog *, .global-overlay-wrapper, .global-overlay-wrapper *, .radman-notebook-nav, .radman-notebook-nav *",
             onWheel: (e) => {
                 handleWheel(e.event);
             },

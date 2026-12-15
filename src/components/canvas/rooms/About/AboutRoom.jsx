@@ -198,6 +198,7 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // Handle scroll wheel (desktop)
     useEffect(() => {
         const handleWheel = (e) => {
+            if (e.target instanceof Element && e.target.closest("dialog, .global-overlay-wrapper")) return;
             if (overlayRef.current) return; // BLOCK SCROLL IF OVERLAY IS OPEN
             scrollVelocity.current += e.deltaY * 0.002;
         };
@@ -216,6 +217,7 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         };
 
         const handleTouchMove = (e) => {
+            if (e.target instanceof Element && e.target.closest("dialog, .global-overlay-wrapper")) return;
             if (overlayRef.current) return; // BLOCK SCROLL IF OVERLAY IS OPEN
             if (e.touches.length === 1) {
                 const deltaY = lastTouchY.current - e.touches[0].clientY;

@@ -418,8 +418,8 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 position={isMobile ? [1.2, 0.5, -10] : [3, 0.5, -10]}
                 rotation={[0, -0.2, 0]}
                 texturePath="/textures/contact/beczka.webp"
-                label="RADMIO"
-                onClick={() => window.open('https://radmio.vercel.app/', '_blank')}
+                label="WHATSAPP"
+                onClick={() => window.open('https://wa.me/93707763729', '_blank')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
@@ -428,8 +428,8 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 position={isMobile ? [1.5, -0.3, -7] : [5, -0.3, -8]}
                 rotation={[0, -0.3, 0]}
                 texturePath="/textures/contact/beczka.webp"
-                label="SOUL-X"
-                onClick={() => window.open('https://soul-x-ai.vercel.app/', '_blank')}
+                label="TELEGRAM"
+                onClick={() => window.open('https://t.me/Rohullah_Ai', '_blank')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />

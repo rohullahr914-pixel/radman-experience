@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useScene } from '../../context/SceneContext';
 import gsap from 'gsap';
+import { DocumentViewer } from './PortfolioNotebook';
 import { TextPlugin } from 'gsap/TextPlugin';
 import '../../styles/GlobalOverlay.scss';
 
@@ -69,6 +70,8 @@ const GlobalOverlay = () => {
 };
 
 const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
+    const [documentItem, setDocumentItem] = useState(null);
+    useEffect(() => { const handler = e => { if(e.key === "Escape" && isOpen && !documentItem) onClose(); }; window.addEventListener("keydown",handler); return ()=>window.removeEventListener("keydown",handler); }, [isOpen,onClose,documentItem]);
     if (!content) return null;
 
     const label = content.platformConfig?.label || 'Content';
@@ -212,8 +215,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     const cardStyle = isMobile ? {
         // MOBILE: Karta na dole
         width: '90%',
-        maxHeight: '60vh',
-        bottom: '10rem', // <--- FLUID: WPROWADZONE PRZEZ UZYTKOWNIKA
+        maxHeight: '64dvh',
+        bottom: 'max(5rem, env(safe-area-inset-bottom))', // <--- FLUID: WPROWADZONE PRZEZ UZYTKOWNIKA
         left: '50%',
         transform: isOpen ? 'translate(-50%, 0) rotate(-1deg)' : 'translate(-50%, 120%) rotate(10deg)',
         opacity: isOpen ? 1 : 0,
@@ -252,6 +255,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     };
 
     return (
+        <>
+        {documentItem && <DocumentViewer item={documentItem} onClose={()=>setDocumentItem(null)}/>}
         <div
             className="global-overlay-wrapper"
             style={{
@@ -308,6 +313,10 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '1.2rem',
+                        maxHeight: '85dvh',
+                        overflowY: content.layout === 'certificate_grid' ? 'hidden' : 'auto',
+                        overscrollBehavior: 'contain',
+                        touchAction: 'pan-y',
                         fontFamily: "'Cabin Sketch', cursive", // Hand-drawn vibe
                         pointerEvents: 'auto', // Re-enable clicks for the card
                         ...cardStyle,
@@ -438,7 +447,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     }}
                                         onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
                                         onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-                                        onClick={() => item.image && window.open(item.image, '_blank', 'noopener,noreferrer')}
+                                        onClick={() => item.image && setDocumentItem(item)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setDocumentItem(item);}}}
                                     >
                                         <div style={{
                                             position: 'relative',
@@ -471,6 +480,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                             <span style={{ fontSize: '1.1rem', color: '#4a4a4a', fontFamily: "'Cabin Sketch', cursive", fontWeight: 700 }}>
                                                 {item.date}
                                             </span>
+                                            <p>{item.category} · {item.description}</p>
+                                            {item.document && <a href={item.document} download onClick={e=>e.stopPropagation()}>Download original</a>}
                                         </div>
                                     </div>
                                 ))}
@@ -542,20 +553,21 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 paddingTop: '1rem',
                                 ...getStaggerStyle(400)
                             }}>
-                                <a
+                                {content.url && <a
                                     href={content.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="studio-action-button"
                                 >
                                     Open Link ↗
-                                </a>
+                                </a>}
                             </div>
                         </>
                     )}
                 </div>
             </div>
         </div>
+        </>
     );
 };
 
