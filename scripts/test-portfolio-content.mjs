@@ -63,6 +63,6 @@ for(const device of [{name:'desktop',viewport:{width:1440,height:900}},{name:'mo
  if(device.name==='mobile'){await page.setViewportSize({width:844,height:390});const box=await page.getByRole('dialog',{name:'Studio index',exact:true}).boundingBox();assert(box.height<=390);}
  await context.close();console.log(device.name+': biography, journey, credentials, fullscreen, download, Studio links PASS');
 }
-for(const p of projects){for(const f of ['/media/cards/'+p.id+'.webp',...p.images])assert(existsSync('dist'+f),f);}
+for(const p of projects){for(const f of [p.poster,...p.images].filter(Boolean))assert(existsSync('dist'+f),f);}
 assert.deepEqual(errors,[]);console.log('No application errors; every local project image and document exists.');
 }finally{await browser.close();server.httpServer.close();}

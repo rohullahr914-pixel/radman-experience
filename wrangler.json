@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "radman-portfolio",
+  "name": "radman-experience",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

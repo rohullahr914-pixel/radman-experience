@@ -60,6 +60,6 @@ export const PLATFORM_CONFIG = {
 };
 
 import { projects, socialItems, projectDestination } from '../../../../radman-data';
-export const CONTENT_DATA = [...projects.map(p=>({...p,title:p.name,platform:'radman',device:p.stack?.includes('Android')?'phone':'monitor',url:projectDestination(p),frontTexture:`/media/monitors/${p.id}.webp`,paintedFrontTexture:`/media/monitors/${p.id}-painted.webp`})), ...socialItems];
+export const CONTENT_DATA = [...projects.map(p=>({...p,title:p.name,platform:'radman',device:p.stack?.includes('Android')?'phone':'monitor',url:projectDestination(p),frontTexture:`/media/monitors/${p.id}-radman-v2.webp`,paintedFrontTexture:`/media/monitors/${p.id}-radman-v2.webp`})), ...socialItems];
 export const getContentByPlatform = platform => platform === 'all' ? CONTENT_DATA : CONTENT_DATA.filter(p=>p.platform===platform);
 export const getLatestContent = () => CONTENT_DATA[0];

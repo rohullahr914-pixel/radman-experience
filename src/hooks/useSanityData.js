@@ -4,8 +4,8 @@ export const isSanityConfigured = false;
 const gallery = projects.map(p => ({
   ...p,
   title: p.name.toUpperCase(),
-  front: `/media/cards/${p.id}.webp`,
-  painted: `/media/cards/${p.id}-painted.webp`,
+  front: `/media/cards/${p.id}-radman-v2.webp`,
+  painted: `/media/cards/${p.id}-radman-v2.webp`,
   url: projectDestination(p),
   techStack: p.stack || [],
 }));
@@ -21,8 +21,8 @@ const content = projects.map((p) => ({
   apk: p.apk,
   poster: p.poster,
   artworkAspect: p.artworkAspect,
-  frontTexture: `/media/monitors/${p.id}.webp`,
-  paintedFrontTexture: `/media/monitors/${p.id}-painted.webp`,
+  frontTexture: `/media/monitors/${p.id}-radman-v2.webp`,
+  paintedFrontTexture: `/media/monitors/${p.id}-radman-v2.webp`,
   date: '',
   images: p.images,
 }));

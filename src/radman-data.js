@@ -138,7 +138,7 @@ export const projects = [
 const posterIds = new Set(['hesabko','emroz','sarchashma','auto-top','soul-x','promptos','darsai','rooh','radmio']);
 projects.forEach(project => {
   if (posterIds.has(project.id)) {
-    project.poster = `/media/cards/${project.id}.webp`;
+    project.poster = `/media/cards/${project.id}-radman-v2.webp`;
     project.artworkAspect = 0.75;
     project.hasEmbeddedTitle = true;
   }
