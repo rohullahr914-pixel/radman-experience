@@ -69,6 +69,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const targetScroll = useRef(0);
     const currentScroll = useRef(0);
     const [selectedCard, setSelectedCard] = useState(null);
+    const touchColorCard = useRef(null);
     const [globalIsAnimating, setGlobalIsAnimating] = useState(false);
     const cardRefs = useRef([]);
 
@@ -115,8 +116,19 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     }, [showRoom, isWarmup, isTeleporting]);
 
-    const handleCardClick = async (clickedIndex) => {
+    const handleCardClick = async (clickedIndex, pointerType) => {
         if (globalIsAnimating || isTransitioning) return;
+
+        const clickedProject = projects[clickedIndex];
+        if ((pointerType === 'touch' || !canHover) && clickedProject?.hasColorArtwork && selectedCard !== clickedIndex) {
+            if (touchColorCard.current !== clickedIndex) {
+                if (touchColorCard.current !== null) cardRefs.current[touchColorCard.current]?.resetColor?.();
+                touchColorCard.current = clickedIndex;
+                cardRefs.current[clickedIndex]?.revealColor?.();
+                return;
+            }
+            touchColorCard.current = null;
+        }
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
@@ -140,6 +152,22 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             setGlobalIsAnimating(false);
         }
     };
+
+    useEffect(() => {
+        const clearTouchReveal = () => {
+            if (touchColorCard.current !== null) cardRefs.current[touchColorCard.current]?.resetColor?.();
+            touchColorCard.current = null;
+        };
+        const clearOutsideCanvas = (event) => {
+            if (!event.target.closest?.('.canvas-wrapper canvas')) clearTouchReveal();
+        };
+        window.addEventListener('radman:canvas-missed', clearTouchReveal);
+        window.addEventListener('pointerdown', clearOutsideCanvas);
+        return () => {
+            window.removeEventListener('radman:canvas-missed', clearTouchReveal);
+            window.removeEventListener('pointerdown', clearOutsideCanvas);
+        };
+    }, []);
 
     // Track if we've signaled ready
     const hasSignaledReady = useRef(false);
@@ -190,7 +218,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const projectTextures = useTexture(textureUrls);
 
     // Load painted textures only on desktop, fallback to front if mobile/touch
-    const paintedUrls = activeProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
+    const paintedUrls = activeProjects.map(p => p.painted || p.front);
     const paintedTextures = useTexture(paintedUrls);
 
     // Load the universal back texture and the button texture conditionally
@@ -243,7 +271,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 ...projectData,
                 index: i,
                 frontTexture: frontTex,
-                paintedTexture: (paintedTex !== frontTex && canHover) ? paintedTex : null,
+                paintedTexture: paintedTex !== frontTex ? paintedTex : null,
                 backTexture: backTextureRaw,
                 buttonTexture: overlayTextureRaw,
                 techStack: projectData.techStack
@@ -680,7 +708,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         }
     };
 
+    const tweenColor = (progress) => {
+        if (!materialRef.current || !project.paintedTexture) return;
+        gsap.to(materialRef.current, { uProgress: progress, duration: 0.4, ease: 'power2.inOut', overwrite: true });
+    };
+
     useImperativeHandle(ref, () => ({
+        revealColor: () => tweenColor(1),
+        resetColor: () => tweenColor(0),
         closeCard: () => {
             return new Promise((resolve) => {
                 setIsAnimating(true);
@@ -695,7 +730,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         if (project.paintedTexture && materialRef.current) {
                             gsap.to(materialRef.current, {
                                 uProgress: 0.0,
-                                duration: 0.5,
+                                duration: 0.4,
                                 ease: 'power2.out',
                                 overwrite: 'auto'
                             });
@@ -886,7 +921,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
     const handleClick = (e) => {
         e.stopPropagation();
-        if (onClick) onClick(index);
+        if (onClick) onClick(index, e.nativeEvent?.pointerType || e.pointerType);
     };
 
     // Cursor change on hover
@@ -1048,7 +1083,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 if (materialRef.current && project.paintedTexture && !isSelected) {
                     gsap.to(materialRef.current, {
                         uProgress: 1.0,
-                        duration: 0.8,
+                        duration: 0.4,
                         ease: 'power2.out',
                         overwrite: 'auto'
                     });
@@ -1063,7 +1098,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 if (materialRef.current && project.paintedTexture && !isSelected) {
                     gsap.to(materialRef.current, {
                         uProgress: 0.0,
-                        duration: 0.5,
+                        duration: 0.4,
                         ease: 'power2.out',
                         overwrite: 'auto'
                     });

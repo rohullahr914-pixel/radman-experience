@@ -5,7 +5,8 @@ const gallery = projects.map(p => ({
   ...p,
   title: p.name.toUpperCase(),
   front: `/media/cards/${p.id}-radman-v2.webp`,
-  painted: `/media/cards/${p.id}-radman-v2.webp`,
+  painted: ['auto-top','radmio','hesabko','soul-x','darsai','emroz'].includes(p.id) ? `/media/cards/${p.id}-color-v1.webp` : `/media/cards/${p.id}-radman-v2.webp`,
+  hasColorArtwork: ['auto-top','radmio','hesabko','soul-x','darsai','emroz'].includes(p.id),
   url: projectDestination(p),
   techStack: p.stack || [],
 }));
@@ -22,7 +23,8 @@ const content = projects.map((p) => ({
   poster: p.poster,
   artworkAspect: p.artworkAspect,
   frontTexture: `/media/monitors/${p.id}-radman-v2.webp`,
-  paintedFrontTexture: `/media/monitors/${p.id}-radman-v2.webp`,
+  paintedFrontTexture: ['auto-top','radmio','hesabko','soul-x','darsai','emroz'].includes(p.id) ? `/media/monitors/${p.id}-color-v1.webp` : `/media/monitors/${p.id}-radman-v2.webp`,
+  hasColorArtwork: ['auto-top','radmio','hesabko','soul-x','darsai','emroz'].includes(p.id),
   date: '',
   images: p.images,
 }));

@@ -3,6 +3,18 @@ import {preview} from 'vite';
 import assert from 'node:assert/strict';
 import {projects,credentials,resumes,socialItems,projectDestination} from '../src/radman-data.js';
 import {existsSync} from 'node:fs';
+const colorProjectIds=['auto-top','radmio','hesabko','soul-x','darsai','emroz'];
+for(const project of projects){
+ const hasColor=colorProjectIds.includes(project.id);
+ const front=`/media/cards/${project.id}-radman-v2.webp`;
+ const painted=hasColor?`/media/cards/${project.id}-color-v1.webp`:front;
+ const studioFront=`/media/monitors/${project.id}-radman-v2.webp`;
+ const studioPainted=hasColor?`/media/monitors/${project.id}-color-v1.webp`:studioFront;
+ if(hasColor){
+  assert.match(painted,/color-v1\.webp$/);assert.match(studioPainted,/color-v1\.webp$/);
+  for(const path of [front,painted,studioFront,studioPainted]) assert(existsSync('dist'+path),path+' texture exists');
+ }else{assert.equal(painted,front);assert.equal(studioPainted,studioFront);}
+}
 const server=await preview({preview:{port:5175,strictPort:true}});
 const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
 const errors=[];

@@ -5,7 +5,12 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/hesabko-radman-v2.webp",
-    "monitors": "/media/monitors/hesabko-radman-v2.webp"
+    "monitors": "/media/monitors/hesabko-radman-v2.webp",
+    "colorSource": "Vibrant HESABKO Accounting Poster-1.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/hesabko-color-v1.webp",
+    "colorMonitors": "/media/monitors/hesabko-color-v1.webp"
   },
   "emroz": {
     "source": "ChatGPT Image Dec 14, 2026, 11_01_17 PM-2.png",
@@ -13,7 +18,12 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/emroz-radman-v2.webp",
-    "monitors": "/media/monitors/emroz-radman-v2.webp"
+    "monitors": "/media/monitors/emroz-radman-v2.webp",
+    "colorSource": "EMROZ Daily Planner App Poster-2.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/emroz-color-v1.webp",
+    "colorMonitors": "/media/monitors/emroz-color-v1.webp"
   },
   "sarchashma": {
     "source": "ChatGPT Image Dec 14, 2026, 11_01_25 PM-3.png",
@@ -29,7 +39,12 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/auto-top-radman-v2.webp",
-    "monitors": "/media/monitors/auto-top-radman-v2.webp"
+    "monitors": "/media/monitors/auto-top-radman-v2.webp",
+    "colorSource": "Hand-Drawn Auto Parts Website Illustration-3.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/auto-top-color-v1.webp",
+    "colorMonitors": "/media/monitors/auto-top-color-v1.webp"
   },
   "soul-x": {
     "source": "ChatGPT Image Dec 14, 2026, 11_01_35 PM-5.png",
@@ -37,7 +52,12 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/soul-x-radman-v2.webp",
-    "monitors": "/media/monitors/soul-x-radman-v2.webp"
+    "monitors": "/media/monitors/soul-x-radman-v2.webp",
+    "colorSource": "Vivid SOUL-X AI Personality Poster-4.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/soul-x-color-v1.webp",
+    "colorMonitors": "/media/monitors/soul-x-color-v1.webp"
   },
   "promptos": {
     "source": "ChatGPT Image Dec 14, 2026, 11_01_38 PM-6.png",
@@ -53,7 +73,12 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/darsai-radman-v2.webp",
-    "monitors": "/media/monitors/darsai-radman-v2.webp"
+    "monitors": "/media/monitors/darsai-radman-v2.webp",
+    "colorSource": "DARSAI Learning Platform Poster-5.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/darsai-color-v1.webp",
+    "colorMonitors": "/media/monitors/darsai-color-v1.webp"
   },
   "rooh": {
     "source": "ChatGPT Image Dec 14, 2026, 11_01_42 PM-8.png",
@@ -69,6 +94,11 @@
     "height": 1448,
     "aspect": 0.75,
     "cards": "/media/cards/radmio-radman-v2.webp",
-    "monitors": "/media/monitors/radmio-radman-v2.webp"
+    "monitors": "/media/monitors/radmio-radman-v2.webp",
+    "colorSource": "RADMIO AI Business Platform Poster-6.png",
+    "colorWidth": 1086,
+    "colorHeight": 1448,
+    "colorCards": "/media/cards/radmio-color-v1.webp",
+    "colorMonitors": "/media/monitors/radmio-color-v1.webp"
   }
 }

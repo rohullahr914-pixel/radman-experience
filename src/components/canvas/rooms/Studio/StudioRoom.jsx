@@ -98,6 +98,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     // Content State
     const [selectedMonitor, setSelectedMonitor] = useState(null);
+    const [touchColorMonitorIndex, setTouchColorMonitorIndex] = useState(null);
     const [isAnimating, setIsAnimating] = useState(false);
 
     // Global Scene Context for Overlay
@@ -483,6 +484,30 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     }, [isAnimating, camera, responsiveParams, openOverlay]);
 
+    const handleMonitorPress = useCallback((item, pointerType) => {
+        if (pointerType === 'touch' && item.hasColorArtwork) {
+            if (touchColorMonitorIndex !== item.index) {
+                setTouchColorMonitorIndex(item.index);
+                return;
+            }
+            setTouchColorMonitorIndex(null);
+        }
+        handleMonitorClick(item);
+    }, [handleMonitorClick, touchColorMonitorIndex]);
+
+    useEffect(() => {
+        const clearTouchReveal = () => setTouchColorMonitorIndex(null);
+        const clearOutsideCanvas = (event) => {
+            if (!event.target.closest?.('.canvas-wrapper canvas')) clearTouchReveal();
+        };
+        window.addEventListener('radman:canvas-missed', clearTouchReveal);
+        window.addEventListener('pointerdown', clearOutsideCanvas);
+        return () => {
+            window.removeEventListener('radman:canvas-missed', clearTouchReveal);
+            window.removeEventListener('pointerdown', clearOutsideCanvas);
+        };
+    }, []);
+
     // Trigger camera return ONLY when overlay is explicitly closed
     // We use a ref to track if overlay was previously open to avoid initial race conditions
     const prevOverlayContent = useRef(null);
@@ -600,7 +625,8 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                         index={index}
                         meshRef={(el) => { monitorRefs.current[index] = el; }}
                         isSelected={selectedMonitor?.index === item.index}
-                        onMonitorClick={handleMonitorClick}
+                        onMonitorClick={handleMonitorPress}
+                        isColorRevealed={touchColorMonitorIndex === item.index}
                         disabled={isAnimating}
                         paintOnBeforeCompile={paintOnBeforeCompile}
                         paintUniforms={paintUniforms}
@@ -621,7 +647,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 // MONITOR BLOCK COMPONENT - with Paint Reveal on Hover
 // Uses proven two-box approach: painted box behind + sketch box with revealMaterial in front
 // ===========================================
-const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled, paintOnBeforeCompile, paintUniforms }) => {
+const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, isColorRevealed, disabled, paintOnBeforeCompile, paintUniforms }) => {
     // Position.y is updated directly by parent's useFrame via meshRef
     const { gl } = useThree();
     const paintedBoxRef = useRef();
@@ -653,7 +679,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const dummyTex = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     // Determine painted front texture URL
-    const paintedFrontTextureUrl = isTouch ? dummyTex : (item.paintedFrontTexture || (
+    const paintedFrontTextureUrl = item.hasColorArtwork ? item.paintedFrontTexture : isTouch ? dummyTex : (item.paintedFrontTexture || (
         isBlogMonitor ? '/textures/studio/monitor_front_painted.webp' :
             isTvMonitor ? '/textures/studio/tv_front_painted.webp' :
                 '/textures/studio/phone_front_painted.webp'
@@ -663,7 +689,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const frontTex = useLoader(TextureLoader, frontTextureUrl);
     const frontPaintedTex = useLoader(TextureLoader, paintedFrontTextureUrl);
     configureArtworkTexture(frontTex, gl);
-    if (!isTouch) configureArtworkTexture(frontPaintedTex, gl);
+    if (!isTouch || item.hasColorArtwork) configureArtworkTexture(frontPaintedTex, gl);
 
     // Load Monitor textures (Blog) - shell + painted
     const monitorBack = useLoader(TextureLoader, '/textures/studio/monitor_back.webp');
@@ -779,9 +805,11 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const updatePaintState = useCallback(() => {
         if (!faceConfig) return;
 
-        const shouldPaint = !isTouch && (isHoveredRef.current || isSelected);
+        const shouldPaint = item.hasColorArtwork
+            ? (isTouch ? (isColorRevealed || isSelected) : (isHoveredRef.current || isSelected))
+            : (!isTouch && (isHoveredRef.current || isSelected));
         const targetProgress = shouldPaint ? 1.0 : 0.0;
-        const duration = shouldPaint ? 0.8 : 0.5;
+        const duration = item.hasColorArtwork ? 0.4 : (shouldPaint ? 0.8 : 0.5);
 
         // Animate each revealMaterial face
         matRefs.forEach((ref) => {
@@ -807,7 +835,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
                 if (paintedBoxRef.current) paintedBoxRef.current.visible = false;
             });
         }
-    }, [faceConfig, isSelected, isTouch]);
+    }, [faceConfig, isSelected, isTouch, isColorRevealed, item.hasColorArtwork]);
 
     // React to purely external changes (e.g., overlay closes and isSelected becomes false)
     useEffect(() => {
@@ -846,7 +874,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
             onPointerUp={(e) => {
                 if (disabled) return;
                 e.stopPropagation();
-                onMonitorClick(item);
+                onMonitorClick(item, e.nativeEvent?.pointerType || e.pointerType);
             }}
         >
             {/* PAINTED BOX (behind) — initially visible to force shader compilation during loading phase */}

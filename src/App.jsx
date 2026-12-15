@@ -127,6 +127,10 @@ function AppContent() {
     });
   }, []);
 
+  const handleCanvasPointerMissed = useCallback(() => {
+    window.dispatchEvent(new Event('radman:canvas-missed'));
+  }, []);
+
   return (
     <AudioProvider>
       <SceneProvider>
@@ -136,6 +140,7 @@ function AppContent() {
           {/* Full screen 3D Canvas */}
           <div className="canvas-wrapper">
             <Canvas
+              onPointerMissed={handleCanvasPointerMissed}
               camera={{
                 position: [0, 0.2, 28],
                 fov: 60,
