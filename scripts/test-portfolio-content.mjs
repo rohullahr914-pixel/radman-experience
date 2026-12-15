@@ -47,4 +47,3 @@ for(const device of [{name:'desktop',viewport:{width:1440,height:900}},{name:'mo
 for(const p of projects){for(const f of ['/media/cards/'+p.id+'.webp',...p.images])assert(existsSync('dist'+f),f);}
 assert.deepEqual(errors,[]);console.log('No application errors; every local project image and document exists.');
 }finally{await browser.close();server.httpServer.close();}
-
