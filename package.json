@@ -24,7 +24,7 @@
     "@sanity/image-url": "^2.1.1",
     "@types/three": "^0.182.0",
     "gsap": "^3.14.2",
-    "posthog-js": "^1.360.0",
+    "posthog-js": "^1.458.9",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.11.0",
