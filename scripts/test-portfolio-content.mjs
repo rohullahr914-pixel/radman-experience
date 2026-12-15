@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import assert from 'node:assert/strict';
-import {projects,credentials,resumes,socialItems} from '../src/radman-data.js';
+import {projects,credentials,resumes,socialItems,projectDestination} from '../src/radman-data.js';
 import {existsSync} from 'node:fs';
 const server=await preview({preview:{port:5175,strictPort:true}});
 const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']});
@@ -38,8 +38,27 @@ for(const device of [{name:'desktop',viewport:{width:1440,height:900}},{name:'mo
  await page.getByRole('button',{name:'Close notebook',exact:true}).click();
  await page.getByRole('button',{name:'Toggle menu',exact:true}).click();await page.getByRole('button',{name:'Teleport to Studio room',exact:true}).click();
  await page.getByRole('button',{name:'Explore Studio',exact:true}).click();
+ assert.equal(await page.getByRole('heading',{name:'RHLX: Alpine Drive',exact:true}).count(),0);
  for(const s of socialItems)assert.equal(await page.getByRole('link',{name:'Open '+s.title+' ↗',exact:true}).getAttribute('href'),s.url);
+ for(const p of projects){
+  assert.notEqual(projectDestination(p),undefined,p.id+' has a verified repository destination');
+  assert.equal(await page.getByRole('heading',{name:p.name,exact:true}).count(),1,p.id+' has one Studio title');
+  if(p.poster||p.images?.[0]){const art=page.getByRole('img',{name:p.name,exact:true}).first();assert.equal(await art.getAttribute('src'),p.poster || p.images?.[0]);}
+  if(p.poster){const metrics=await page.request.get('http://localhost:5175'+p.poster);assert.equal(metrics.status(),200,p.id+' poster request');}
+ }
  await page.screenshot({path:'tmp/'+device.name+'-studio-index.png'});
+ if(device.name==='desktop'){
+  await page.getByRole('button',{name:'Close notebook',exact:true}).click();
+  for(const room of ['Gallery','Studio']){
+   await page.getByRole('button',{name:'Toggle menu',exact:true}).click();await page.getByRole('button',{name:'Teleport to '+room+' room',exact:true}).click();await page.waitForTimeout(4000);await page.screenshot({path:'tmp/desktop-'+room.toLowerCase()+'-posters.png'});
+   if(room==='Gallery'){
+    const canvas=page.locator('canvas').first();await canvas.click({position:{x:device.viewport.width*.51,y:device.viewport.height*.50}});await page.waitForTimeout(1800);await page.screenshot({path:'tmp/desktop-gallery-open-poster.png'});
+   }else{
+    const canvas=page.locator('canvas').first();await canvas.click({position:{x:device.viewport.width*.48,y:device.viewport.height*.51}});await page.waitForTimeout(2200);await page.screenshot({path:'tmp/desktop-studio-open-poster.png'});
+   }
+  }
+  await page.getByRole('button',{name:'Explore Studio',exact:true}).click();await page.getByRole('dialog',{name:'Studio index',exact:true}).waitFor();
+ }
  const bounds=await page.getByRole('dialog',{name:'Studio index',exact:true}).boundingBox();assert(bounds.x>=0 && bounds.x+bounds.width<=device.viewport.width+1);
  if(device.name==='mobile'){await page.setViewportSize({width:844,height:390});const box=await page.getByRole('dialog',{name:'Studio index',exact:true}).boundingBox();assert(box.height<=390);}
  await context.close();console.log(device.name+': biography, journey, credentials, fullscreen, download, Studio links PASS');

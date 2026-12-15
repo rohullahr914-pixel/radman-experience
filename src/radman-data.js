@@ -14,9 +14,11 @@ const shots = (name, count) =>
     (_, i) => `/media/${name}-${String(i + 1).padStart(2, "0")}.webp`,
   );
 export const projects = [
-  {id:"darsai",name:"DarsAI",category:"Education & Dari Learning",status:"Android project",stack:["Android"],images:shots("darsai",3),description:"A Dari educational application bringing Grade 12 PDF textbooks, subject browsing, and learning progress into a focused mobile interface.",features:["Grade 12 textbook library","Subject browsing","Learning progress"]},
+  {id:"darsai",repo:"Dars-Ai",apk:"https://github.com/rohullahr914-pixel/Dars-Ai/releases/download/v.1/DarsAI-v1.0.0.apk",name:"DarsAI",category:"Education & Dari Learning",status:"Android project",stack:["Android"],images:shots("darsai",3),description:"A Dari educational application bringing Grade 12 PDF textbooks, subject browsing, and learning progress into a focused mobile interface.",features:["Grade 12 textbook library","Subject browsing","Learning progress"]},
   {
     id: "rooh",
+    repo: "RooH_Agent",
+    live: "https://rooh-agent.vercel.app/",
     name: "RooH",
     category: "Experimental AI & Human-Computer Interaction",
     status: "Experiment",
@@ -31,6 +33,7 @@ export const projects = [
   },
   {
     id: "radmio",
+    repo: "RadMio",
     name: "RADMIO",
     category: "AI Workforce & Business Automation",
     status: "MVP",
@@ -46,6 +49,7 @@ export const projects = [
   },
   {
     id: "soul-x",
+    repo: "SoulX_AI",
     name: "Soul-X AI",
     category: "AI Personalities & Multi-Agent Systems",
     status: "Prototype",
@@ -61,6 +65,8 @@ export const projects = [
   },
   {
     id: "promptos",
+    repo: "promtOs",
+    live: "https://promt-os.vercel.app/",
     name: "PromptOS",
     category: "AI Productivity & Prompt Engineering",
     status: "Prototype",
@@ -75,6 +81,7 @@ export const projects = [
   },
   {
     id: "sarchashma",
+    repo: "SARCHASHMA-_BROTHERS",
     name: "Sarchashma Brothers",
     category: "Commercial Web Development",
     status: "Website",
@@ -90,6 +97,7 @@ export const projects = [
   },
   {
     id: "auto-top",
+    repo: "Auto-top-parts",
     name: "Auto Top Parts",
     category: "Automotive E-commerce",
     status: "Website",
@@ -144,6 +152,7 @@ export const projects = [
   },
   {
     id: "yekta",
+    repo: "Yekta-AI",
     name: "Yekta AI",
     category: "Conversational Artificial Intelligence",
     status: "Experiment",
@@ -152,16 +161,19 @@ export const projects = [
       "A responsive AI chat application with conversation history, consent-based memory, and streamed responses through Groq.",
     features: [],
   },
-  {
-    id: "rhlx",
-    name: "RHLX: Alpine Drive",
-    category: "3D Android Game Development",
-    status: "Experiment",
-    images: [],
-    description: "An Android racing game project exploring 3D environments, driving interaction, and mobile game development.",
-    features: [],
-  },
 ];
+// Nine supplied posters have their own embedded titles; preserve their native 3:4 proportions.
+const posterIds = new Set(['hesabko','emroz','sarchashma','auto-top','soul-x','promptos','darsai','rooh','radmio']);
+projects.forEach(project => {
+  if (posterIds.has(project.id)) {
+    project.poster = `/media/cards/${project.id}.webp`;
+    project.artworkAspect = 0.75;
+    project.hasEmbeddedTitle = true;
+  }
+});
+export const projectRepositoryUrl = project => project.repo ? `${profile.github}/${project.repo}` : undefined;
+export const projectDestination = project => project.live || projectRepositoryUrl(project);
+
 export const skills = {
   Frontend: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS", "Three.js"],
   Backend: [

@@ -1,3 +1,4 @@
+import { configureArtworkTexture } from '../../../../utils/textureQuality';
 import { useRef, useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { useFrame, useThree, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -249,6 +250,11 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                         width = 1.4; height = 1.0; depth = 0.6;
                 }
 
+                if (contentItem.artworkAspect) {
+                    height = 1.8;
+                    width = height * contentItem.artworkAspect;
+                }
+
                 items.push({
                     ...contentItem,
                     index: contentIndex,
@@ -309,10 +315,10 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const handlePointerMove = useCallback((e) => {
         if (!isDraggingRef.current || !towerRef.current || isAnimating) return;
 
-        const clientX = e.clientX || (e.touches && e.touches[0]?.clientX);
-        const clientY = e.clientY || (e.touches && e.touches[0]?.clientY);
+        const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+        const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY);
 
-        if (!clientX || !clientY) return;
+        if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
 
         const deltaX = clientX - lastXRef.current;
         const deltaY = clientY - lastYRef.current;
@@ -353,13 +359,15 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // Global Event Listeners for seamless drag
     useEffect(() => {
         window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerUp);
         window.addEventListener('pointermove', handlePointerMove);
         // Also touch events for mobile if pointer events fail (though React usually patches)
         window.addEventListener('touchend', handlePointerUp);
-        window.addEventListener('touchmove', handlePointerMove); // Native touchmove
+
 
         return () => {
             window.removeEventListener('pointerup', handlePointerUp);
+            window.removeEventListener('pointercancel', handlePointerUp);
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('touchend', handlePointerUp);
             window.removeEventListener('touchmove', handlePointerMove);
@@ -443,10 +451,21 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 const panRight = responsiveParams.panRight;
                 const panDown = responsiveParams.panDown;
 
-                const targetX = camera.position.x + forward.x * zoomDist + right.x * panRight;
-                const targetZ = camera.position.z + forward.z * zoomDist + right.z * panRight;
-                const targetY = monitorWorldY - panDown; // Pan down moves camera down = monitor at top
+                let targetX = camera.position.x + forward.x * zoomDist + right.x * panRight;
+                let targetZ = camera.position.z + forward.z * zoomDist + right.z * panRight;
+                let targetY = monitorWorldY - panDown; // Pan down moves camera down = monitor at top
 
+
+                if (responsiveParams.isMobile && monitorRefs.current[item.index]) {
+                    // Fit the complete portrait into the top preview area above the paper panel.
+                    const center = monitorRefs.current[item.index].getWorldPosition(new THREE.Vector3());
+                    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+                    const distance = Math.max(item.height / (2 * tanHalfFov * 0.28), item.width / (2 * tanHalfFov * camera.aspect * 0.84)) + item.depth / 2;
+                    const previewNdcY = 0.60;
+                    targetX = center.x - forward.x * distance;
+                    targetZ = center.z - forward.z * distance;
+                    targetY = center.y - previewNdcY * distance * tanHalfFov;
+                }
 
                 gsap.to(camera.position, {
                     x: targetX,
@@ -604,6 +623,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 // ===========================================
 const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled, paintOnBeforeCompile, paintUniforms }) => {
     // Position.y is updated directly by parent's useFrame via meshRef
+    const { gl } = useThree();
     const paintedBoxRef = useRef();
     const hideDelayRef = useRef();
     // RevealMaterial refs for each face (up to 6)
@@ -642,6 +662,8 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     // Load dynamic front texture
     const frontTex = useLoader(TextureLoader, frontTextureUrl);
     const frontPaintedTex = useLoader(TextureLoader, paintedFrontTextureUrl);
+    configureArtworkTexture(frontTex, gl);
+    if (!isTouch) configureArtworkTexture(frontPaintedTex, gl);
 
     // Load Monitor textures (Blog) - shell + painted
     const monitorBack = useLoader(TextureLoader, '/textures/studio/monitor_back.webp');
@@ -716,9 +738,11 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     // Painted materials for inner box (standard materials showing painted textures)
     const paintedMaterials = useMemo(() => {
         if (!faceConfig) return null;
-        return faceConfig.map(f => {
+        return faceConfig.map((f, index) => {
             const mat = new THREE.MeshBasicMaterial({
-                color: '#e0e0e0',
+                color: index === 4 ? '#ffffff' : '#e0e0e0',
+                toneMapped: index !== 4,
+                fog: index !== 4,
                 map: f.painted || f.sketch // Use sketch as fallback if no painted version
             });
             // Apply paint transition shader
@@ -735,9 +759,9 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     // Sketch materials for outer box (standard materials, used for faces WITHOUT reveal)
     const sketchMaterials = useMemo(() => {
         if (!faceConfig) return null;
-        return faceConfig.map(f => {
+        return faceConfig.map((f, index) => {
             if (f.painted) return null; // Will use revealMaterial instead
-            const mat = new THREE.MeshBasicMaterial({ color: '#e0e0e0', map: f.sketch });
+            const mat = new THREE.MeshBasicMaterial({ color: index === 4 ? '#ffffff' : '#e0e0e0', toneMapped: index !== 4, fog: index !== 4, map: f.sketch });
             // Apply paint transition shader
             if (paintOnBeforeCompile) {
                 mat.onBeforeCompile = paintOnBeforeCompile;
@@ -840,7 +864,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
                     if (face.painted) {
                         // This face has a painted version → use revealMaterial for brush-stroke discard
                         return (
-                            <revealMaterial color="#e0e0e0"
+                            <revealMaterial color={i === 4 ? "#ffffff" : "#e0e0e0"} toneMapped={i !== 4} fog={i !== 4}
                                 key={`s${i}`}
                                 ref={matRefs[i]}
                                 attach={`material-${i}`}

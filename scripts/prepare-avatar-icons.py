@@ -4,9 +4,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'radman-public'
-avatar = Image.open(PUBLIC / 'textures/about/awatarnachmurce.webp').convert('RGBA')
-# Use the face and shoulders so the avatar remains recognizable at tab-icon size.
-portrait = avatar.crop((350, 0, 674, 324))
+avatar = Image.open(PUBLIC / 'media/radman-illustration.webp').convert('RGBA')
+# Use the waving hand, face, and shoulders so the avatar remains recognizable at tab-icon size.
+portrait = avatar.crop((270, 0, 690, 420))
 background = Image.new('RGBA', portrait.size, '#faf8f0')
 background.alpha_composite(portrait)
 icon = background.convert('RGB')

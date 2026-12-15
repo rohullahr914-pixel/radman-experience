@@ -1,4 +1,5 @@
-import { profile, projects as portfolioProjects } from '../../../../radman-data';
+import { configureArtworkTexture } from '../../../../utils/textureQuality';
+import { projects as portfolioProjects } from '../../../../radman-data';
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
@@ -50,6 +51,7 @@ const BIRD_HEIGHT = 0.35;
 const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
+    const { gl } = useThree();
     const { openOverlay, isTeleporting } = useScene();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
@@ -224,11 +226,11 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
             // Configure textures
             if (frontTex) {
-                frontTex.colorSpace = THREE.SRGBColorSpace;
+                configureArtworkTexture(frontTex, gl);
                 // frontTex.encoding = THREE.sRGBEncoding;
             }
             if (paintedTex) {
-                paintedTex.colorSpace = THREE.SRGBColorSpace;
+                configureArtworkTexture(paintedTex, gl);
             }
             if (backTextureRaw) {
                 backTextureRaw.colorSpace = THREE.SRGBColorSpace;
@@ -247,7 +249,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 techStack: projectData.techStack
             };
         });
-    }, [projectTextures, backTextureRaw, overlayTextureRaw]);
+    }, [activeProjects, projectTextures, paintedTextures, canHover, backTextureRaw, overlayTextureRaw, gl]);
 
     // Function to scroll to a specific project index
     const scrollToIndex = (index, onComplete) => {
@@ -283,6 +285,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         const scrollObserver = Observer.create({
             target: window,
             type: "wheel,touch,pointer",
+            ignore: "dialog, dialog *, button, a, .global-overlay-wrapper, .global-overlay-wrapper *",
             wheelSpeed: -1,
             onWheel: (e) => {
                 if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
@@ -1125,8 +1128,15 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0} // Start hidden
                     >
-                        {project.url ? 'OPEN PROJECT' : 'VIEW PROFILE'}
+                        {project.url ? 'OPEN PROJECT' : 'LINK NOT PUBLISHED'}
                     </Text>
+
+                    {project.apk && <group position={[0, 0.26, 0.03]}>
+                        <Text font="/fonts/CabinSketch-Bold.ttf" fontSize={0.08} color="#111111" anchorX="center" anchorY="middle">DOWNLOAD APK ↓</Text>
+                        <mesh onClick={e=>{if(isSelected && !isTransitioning){e.stopPropagation();window.open(project.apk,'_blank','noopener,noreferrer');}}}>
+                            <planeGeometry args={[1.2,0.22]}/><meshBasicMaterial transparent opacity={0}/>
+                        </mesh>
+                    </group>}
 
                     {/* Warstwa 3: Niewidoczny hit-area pokrywający cały przycisk - łapie WSZYSTKIE eventy */}
                     <mesh
@@ -1134,7 +1144,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         onClick={(e) => {
                             if (isSelected && !isTransitioning) {
                                 e.stopPropagation();
-                                window.open(project.url || profile.github, '_blank', 'noopener,noreferrer');
+                                if (project.url) window.open(project.url, '_blank', 'noopener,noreferrer');
                             }
                         }}
                         onPointerEnter={(e) => {
@@ -1187,7 +1197,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         textAlign="center"
                         fillOpacity={0} // Start hidden
                     >
-                        {project.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco."}
+                        {project.description}
                     </Text>
                 </group>
 
@@ -1228,7 +1238,10 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 <Text
                     ref={textRef}
                     position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
-                    fontSize={0.20}
+                    fontSize={0.16}
+                    maxWidth={1.25}
+                    textAlign="center"
+                    visible={!project.hasEmbeddedTitle}
                     color="#1c1c1c"
                     font="/fonts/CabinSketch-Bold.ttf"
                     anchorX="center"

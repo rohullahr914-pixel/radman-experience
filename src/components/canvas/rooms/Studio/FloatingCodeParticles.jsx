@@ -2,6 +2,7 @@ import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { usePerformance } from '../../../../context/PerformanceContext';
 
 // ============================================
 // CONFIG
@@ -105,7 +106,8 @@ const generateParticles = () => {
 // Main component - receives REFS from parent for smooth animation
 // fallOffsetRef is now VELOCITY (fallSpeed), not cumulative offset!
 const FloatingCodeParticles = ({ towerRotationRef, fallOffsetRef }) => {
-    const particles = useMemo(() => generateParticles(), []);
+    const { settings } = usePerformance();
+    const particles = useMemo(() => generateParticles().slice(0, Math.round(PARTICLE_COUNT * settings.particleCount)), [settings.particleCount]);
     const meshRefs = useRef([]);
 
     // Track interpolated values for smoothing

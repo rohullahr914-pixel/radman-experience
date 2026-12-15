@@ -20,7 +20,7 @@ const SETTINGS = {
     particleCount: 1.0, // 100% particles
   },
   [TIERS.MEDIUM]: {
-    dpr: [1.25, 2], // Cap at 1.5x on mobile to balance quality and GPU fillrate
+    dpr: [1.5, 2], // Keep dense mobile screens sharp while bounding fill rate
     shadows: false, // Disable shadows for better mobile performance
     antialias: true,
     powerPreference: "default",
@@ -29,9 +29,9 @@ const SETTINGS = {
     particleCount: 0.6, // 60% particles
   },
   [TIERS.LOW]: {
-    dpr: [1, 1.25], // Keep text at native resolution even on slower devices
+    dpr: [1.25, 1.5], // Reduce detail before sacrificing native-resolution text
     shadows: false, // Disable shadows completely
-    antialias: true, // Disable AA to maximize FPS
+    antialias: true, // Keep silhouette and lettering edges stable
     powerPreference: "low-power",
     physicsStep: 1 / 45, // Slower physics updates if needed
     textureQuality: "low",
@@ -65,13 +65,13 @@ export const PerformanceProvider = ({ children }) => {
 
       // 2. Hardware Concurrency (CPU Cores)
       // Low-end devices usually have 4 or fewer cores
-      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) {
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) {
         detectedTier = isMobile ? TIERS.LOW : TIERS.MEDIUM;
       }
 
       // 3. GPU/FPS Estimate (Simplistic)
       // Override for very weak hardware or low RAM (<= 4GB)
-      if (navigator.deviceMemory && navigator.deviceMemory <= 4) {
+      if (navigator.deviceMemory && navigator.deviceMemory <= 2) {
         detectedTier = TIERS.LOW;
       }
       

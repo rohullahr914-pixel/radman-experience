@@ -1,3 +1,4 @@
+import ProjectActions from './ProjectActions';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useScene } from '../../context/SceneContext';
@@ -24,7 +25,7 @@ export default function PortfolioNotebook() {
   return <>
     <nav className="radman-notebook-nav" aria-label="Room content">
       {currentRoom==='about' && ['Biography','Journey','Credentials'].map(s=><button key={s} onClick={()=>setSection(s)}>{s}</button>)}
-      {currentRoom==='studio' && <button onClick={()=>setSection('Studio index')}>Explore Studio</button>}
+      {(currentRoom==='studio' || currentRoom==='gallery') && <button onClick={()=>setSection(currentRoom==='studio'?'Studio index':'Project index')}>{currentRoom==='studio'?'Explore Studio':'Explore Projects'}</button>}
       {currentRoom==='contact' && <a href="mailto:rohullahr914@gmail.com">Email Rohullah ↗</a>}
     </nav>
     <dialog ref={dialog} className="radman-notebook" onCancel={()=>setSection(null)} aria-label={section || 'Portfolio notebook'}>
@@ -33,7 +34,11 @@ export default function PortfolioNotebook() {
         {section==='Biography' && <>{biography.map(p=><p key={p}>{p}</p>)}<h3>Technical practice</h3>{Object.entries(skills).map(([label,items])=><p key={label}><strong>{label}</strong><br/>{items.join(' · ')}</p>)}</>}
         {section==='Journey' && <ol className="journey-timeline">{journey.map(([title,body])=><li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ol>}
         {section==='Credentials' && ['Professional experience','Certifications','Achievements','Resumes'].map(category=><section key={category}><h3>{category}</h3><div className="notebook-grid">{documents.filter(c=>c.category===category).map(c=><article key={c.name}><button className="document-preview" onClick={()=>setDocumentItem(c)}><img src={c.image} alt={c.name+' preview'} loading="lazy"/><strong>{c.name}</strong></button><p>{c.date} · {c.detail}</p><button onClick={()=>setDocumentItem(c)}>View fullscreen</button> <a href={c.document} download>Download</a></article>)}</div></section>)}
-        {section==='Studio index' && <div className="notebook-grid">{[...projects.map(p=>({...p,title:p.name,url:p.live || (p.repo?'https://github.com/rohullahr914-pixel/'+p.repo:undefined),frontTexture:p.images[0]})),...socialItems].map(p=><article key={p.id}>{p.frontTexture && <img src={p.frontTexture} alt={p.title} loading="lazy"/>}<h3>{p.title}</h3><p>{p.description}</p>{p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Open {p.title} ↗</a>}</article>)}</div>}
+        {(section==='Studio index' || section==='Project index') && <div className="notebook-grid">{[...projects,...(section==='Studio index'?socialItems:[])].map(p=><article key={p.id}>
+          {(p.poster || p.images?.[0] || p.frontTexture) && <a href={p.poster || p.images?.[0] || p.frontTexture} target="_blank" rel="noopener noreferrer" aria-label={`View ${p.name || p.title} artwork`}><img className={p.poster?'project-poster':''} src={p.poster || p.images?.[0] || p.frontTexture} alt={p.name || p.title} loading="lazy"/></a>}
+          <h3>{p.name || p.title}</h3><p>{p.description}</p>
+          <ProjectActions project={p}/>
+        </article>)}</div>}
       </div>
     </dialog>
     {documentItem && <DocumentViewer item={documentItem} onClose={()=>setDocumentItem(null)}/>}

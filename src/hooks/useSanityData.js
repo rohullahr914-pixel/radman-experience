@@ -1,15 +1,12 @@
 // Local RADMAN content adapter for the original ITom scene contracts.
-import { projects, credentials, profile, resumes, socialItems } from '../radman-data';
+import { projects, credentials, resumes, socialItems, projectDestination } from '../radman-data';
 export const isSanityConfigured = false;
-const repositoryUrl = (project) => project.repo
-  ? `https://github.com/rohullahr914-pixel/${project.repo}`
-  : '';
 const gallery = projects.map(p => ({
   ...p,
   title: p.name.toUpperCase(),
   front: `/media/cards/${p.id}.webp`,
   painted: `/media/cards/${p.id}-painted.webp`,
-  url: p.live || repositoryUrl(p),
+  url: projectDestination(p),
   techStack: p.stack || [],
 }));
 const content = projects.map((p) => ({
@@ -18,9 +15,14 @@ const content = projects.map((p) => ({
   platform: 'radman',
   device: p.stack?.includes('Android') ? 'phone' : p.id === 'rooh' ? 'tv' : 'monitor',
   description: p.description,
-  url: p.live || repositoryUrl(p) || profile.github,
-  frontTexture: p.images[0] || `/media/monitors/${p.id}.webp`,
-  paintedFrontTexture: p.images[1] || p.images[0] || `/media/monitors/${p.id}-painted.webp`,
+  url: projectDestination(p),
+  repo: p.repo,
+  live: p.live,
+  apk: p.apk,
+  poster: p.poster,
+  artworkAspect: p.artworkAspect,
+  frontTexture: `/media/monitors/${p.id}.webp`,
+  paintedFrontTexture: `/media/monitors/${p.id}-painted.webp`,
   date: '',
   images: p.images,
 }));

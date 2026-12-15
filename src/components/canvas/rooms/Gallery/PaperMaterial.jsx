@@ -10,7 +10,7 @@ import { useFrame } from '@react-three/fiber';
  * - uBend: Float. Controls the amount of bending along the vertical axis.
  * - uBendAxis: Vector2. Direction of bending (not yet implemented, defaults to Y-axis bend).
  */
-const PaperMaterial = forwardRef(({ color = '#e0e0e0', roughness = 0.6, map, side = THREE.DoubleSide, paintProgress, roomOrigin, ...props }, ref) => {
+const PaperMaterial = forwardRef(({ color = '#ffffff', roughness: _roughness = 0.6, map, side = THREE.DoubleSide, paintProgress, roomOrigin, ...props }, ref) => {
     const materialRef = useRef();
 
     // Shader injection logic
@@ -105,7 +105,7 @@ const PaperMaterial = forwardRef(({ color = '#e0e0e0', roughness = 0.6, map, sid
                 diffuseColor *= sampledDiffuseColor;
                 
                 // Slight brightness boost for readability
-                diffuseColor.rgb *= 1.4;
+                // Preserve the source artwork contrast; no baked-in brightness boost.
             #endif
             `
         );
@@ -222,7 +222,8 @@ const PaperMaterial = forwardRef(({ color = '#e0e0e0', roughness = 0.6, map, sid
             ref={materialRef}
             map={map}
             color={color}
-            roughness={roughness}
+            toneMapped={false}
+            fog={false}
             side={side}
             onBeforeCompile={onBeforeCompile}
             needsUpdate={true}

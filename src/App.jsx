@@ -156,11 +156,11 @@ function AppContent() {
               <fog attach="fog" args={['#fafafa', 15, 50]} />
 
               {/* Scale performance down if fps drops */}
-              <PerformanceMonitor
+              {isLoaded && <PerformanceMonitor
                 onDecline={() => downgradeTier()}
                 flipflops={3}
                 onFallback={() => downgradeTier()}
-              />
+              />}
 
               {/* Advanced FPS & Performance Monitor */}
               {/* <Perf position="top-left" minimal={false} /> */}

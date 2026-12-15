@@ -12,7 +12,8 @@
     "test:browser": "node scripts/test-radman.mjs",
     "assets:prepare": "python scripts/prepare-radman-assets.py",
     "test:content": "node scripts/test-portfolio-content.mjs",
-    "assets:documents": "python scripts/prepare-portfolio-documents.py"
+    "assets:documents": "python scripts/prepare-portfolio-documents.py",
+    "assets:posters": "python scripts/prepare-project-posters.py"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

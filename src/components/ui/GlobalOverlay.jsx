@@ -1,3 +1,4 @@
+import ProjectActions from './ProjectActions';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useScene } from '../../context/SceneContext';
 import gsap from 'gsap';
@@ -215,8 +216,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     const cardStyle = isMobile ? {
         // MOBILE: Karta na dole
         width: '90%',
-        maxHeight: '64dvh',
-        bottom: 'max(5rem, env(safe-area-inset-bottom))', // <--- FLUID: WPROWADZONE PRZEZ UZYTKOWNIKA
+        maxHeight: '58dvh',
+        bottom: 'max(1rem, env(safe-area-inset-bottom))', // <--- FLUID: WPROWADZONE PRZEZ UZYTKOWNIKA
         left: '50%',
         transform: isOpen ? 'translate(-50%, 0) rotate(-1deg)' : 'translate(-50%, 120%) rotate(10deg)',
         opacity: isOpen ? 1 : 0,
@@ -245,8 +246,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
         WebkitMaskImage: 'none'
     } : isMobile ? {
         // Mobile: Monitor jest na górze (50% szerokości, 25% wysokości od góry)
-        maskImage: 'radial-gradient(circle at 50% 25%, transparent 0%, transparent 15%, black 40%)',
-        WebkitMaskImage: 'radial-gradient(circle at 50% 25%, transparent 0%, transparent 15%, black 40%)'
+        maskImage: 'radial-gradient(ellipse at 50% 20%, transparent 0%, transparent 12%, black 38%)',
+        WebkitMaskImage: 'radial-gradient(ellipse at 50% 20%, transparent 0%, transparent 12%, black 38%)'
     } : {
         // Desktop: Monitor jest po lewej (31% szerokości od lewej, 50% wysokości)
         // WPROWADZONE PRZEZ UZYTKOWNIKA 31%
@@ -529,7 +530,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 style={{
                                 lineHeight: 1.6,
                                 color: '#333',
-                                fontSize: '0.95rem',
+                                fontSize: '1rem',
+                                fontFamily: "Georgia, serif",
                                 margin: 0,
                                 minHeight: '80px', // Prevent layout jump while typing
                                 ...getStaggerStyle(300)
@@ -537,6 +539,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 {content.description}
                             </p>
 
+                            {content.poster && <a href={content.poster} target="_blank" rel="noopener noreferrer" aria-label={`View ${content.title} artwork`}><img src={content.poster} alt={`${content.title} project poster`} style={{width:'100%',maxHeight:isMobile?'30dvh':'35dvh',objectFit:'contain'}}/></a>}
                             {content.images?.length > 0 && (
                                 <div style={{display:'flex', gap:'0.5rem', ...getStaggerStyle(350)}}>
                                     {content.images.map((src, index) => (
@@ -553,14 +556,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 paddingTop: '1rem',
                                 ...getStaggerStyle(400)
                             }}>
-                                {content.url && <a
-                                    href={content.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="studio-action-button"
-                                >
-                                    Open Link ↗
-                                </a>}
+                                <ProjectActions project={content}/>
                             </div>
                         </>
                     )}

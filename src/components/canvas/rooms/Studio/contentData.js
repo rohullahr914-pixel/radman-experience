@@ -59,7 +59,7 @@ export const PLATFORM_CONFIG = {
     },
 };
 
-import { projects, profile, socialItems } from '../../../../radman-data';
-export const CONTENT_DATA = [...projects.map((p,i)=>({id:p.id,platform:['blog','youtube','tiktok'][i%3],title:p.name,description:p.description,url:p.live||(p.repo ? `${profile.github}/${p.repo}` : profile.github),date:'',frontTexture:`/media/monitors/${p.id}.webp`,paintedFrontTexture:`/media/monitors/${p.id}-painted.webp`})), ...socialItems];
+import { projects, socialItems, projectDestination } from '../../../../radman-data';
+export const CONTENT_DATA = [...projects.map(p=>({...p,title:p.name,platform:'radman',device:p.stack?.includes('Android')?'phone':'monitor',url:projectDestination(p),frontTexture:`/media/monitors/${p.id}.webp`,paintedFrontTexture:`/media/monitors/${p.id}-painted.webp`})), ...socialItems];
 export const getContentByPlatform = platform => platform === 'all' ? CONTENT_DATA : CONTENT_DATA.filter(p=>p.platform===platform);
 export const getLatestContent = () => CONTENT_DATA[0];

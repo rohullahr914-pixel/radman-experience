@@ -37,3 +37,7 @@ im=frame((1802,901)); d=ImageDraw.Draw(im); txt(d,(901,420),'RADMAN',210); txt(d
 # The island silhouette remains the original environment; text is overlaid on a paper label.
 for name,label in [('uowyspa.webp','INDEPENDENT LEARNING'),('freelancewyspa.webp','RADMAN LABS')]:
  p=root/'textures/about'/name; im=Image.open(Path('public/textures/about')/name).convert('RGBA'); d=ImageDraw.Draw(im); w,h=im.size; d.rectangle((w*.19,h*.12,w*.81,h*.32),fill='#f8f5ec'); txt(d,(w*.5,h*.22),label,int(w*.037)); im.save(p)
+
+# Supplied project posters supersede the generated preview cards.
+import runpy
+runpy.run_path(str(Path(__file__).resolve().parent / "prepare-project-posters.py"))
