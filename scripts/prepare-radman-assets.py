@@ -46,8 +46,9 @@ for file in sorted(SOURCE.rglob('*')):
         record.update(classification='curated public copy', output=f'/media/{name}.webp')
     manifest.append(record)
 
-art = Image.open(SOURCE / 'WhatsApp Image 2026-06-05 at 10.51.37 AM (1).jpeg')
-save(art.crop((102, 219, 232, 370)).convert('L'), PUBLIC / 'favicon.webp', quality=95)
+# Keep browser icons aligned with the avatar used in About.
+import runpy
+runpy.run_path(str(ROOT / 'scripts' / 'prepare-avatar-icons.py'))
 
 # Coordinates are normalized to the visually inspected source pages.
 credentials = [
